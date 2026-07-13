@@ -6,7 +6,7 @@ import { useAuth } from "../context/auth";
 
 export default function AuthPage({ mode }) {
   const [searchParams] = useSearchParams();
-  const { register, handleSubmit, getValues, formState: { errors } } = useForm({
+  const { register, handleSubmit, getValues, reset, formState: { errors } } = useForm({
     defaultValues: { email: searchParams.get("email") || "" },
   });
   const { login, register: createAccount, verifyEmail } = useAuth();
@@ -59,6 +59,7 @@ export default function AuthPage({ mode }) {
           });
           setMessage("Password reset successful. You can login now.");
           setForgotStep("request");
+          reset({ email: values.email });
         }
       }
     } catch (err) {
@@ -113,7 +114,7 @@ export default function AuthPage({ mode }) {
               <Field label="Mobile Number" error={errors.mobile} input={<input {...register("mobile", { required: true, minLength: 10 })} />} />
             </>
           )}
-          <Field label="Email" error={errors.email} input={<input type="email" {...register("email", { required: true })} />} />
+          <Field label="Email" error={errors.email} input={<input type="email" readOnly={mode === "verify" || (mode === "forgot" && forgotStep === "reset")} className={(mode === "verify" || (mode === "forgot" && forgotStep === "reset")) ? "opacity-70 cursor-not-allowed" : ""} {...register("email", { required: true })} />} />
           {mode !== "verify" && mode !== "forgot" && (
             <Field label="Password" error={errors.password} input={<input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} {...register("password", { required: true, minLength: 8 })} />} />
           )}

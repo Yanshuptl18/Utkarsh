@@ -9,11 +9,22 @@ const transporter = env.MAIL_HOST && env.MAIL_USER && env.MAIL_PASS
       port: env.MAIL_PORT,
       secure: env.MAIL_SECURE,
       auth: { user: env.MAIL_USER, pass: env.MAIL_PASS },
-      connectionTimeout: 15000,
-      greetingTimeout: 10000,
-      socketTimeout: 20000,
+      connectionTimeout: 30000,
+      greetingTimeout: 30000,
+      socketTimeout: 30000,
     })
   : null;
+
+if (transporter) {
+  transporter.verify((err) => {
+    if (err) {
+      console.error("SMTP Verify Failed");
+      console.error(err);
+    } else {
+      console.log("SMTP Connected Successfully");
+    }
+  });
+}
 
 export const createOtp = async (userId, purpose) => {
   const code = String(Math.floor(100000 + Math.random() * 900000));
@@ -48,11 +59,19 @@ export const sendOtpEmail = async ({ to, name, code, purpose }) => {
     return;
   }
 
-  await transporter.sendMail({
-    from: env.MAIL_FROM,
-    to,
-    subject,
-    text,
-    html,
-  });
+  try {
+    const info = await transporter.sendMail({
+      from: env.MAIL_FROM,
+      to,
+      subject,
+      text,
+      html,
+    });
+
+    console.log("Email sent:", info.response);
+  } catch (err) {
+    console.error("SMTP ERROR:");
+    console.error(err);
+    throw err;
+  }
 };
